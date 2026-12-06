@@ -1,67 +1,56 @@
 # ATM Sederhana
 
-Program ATM berbasis terminal ini menyediakan fitur cek saldo, tarik tunai, dan setor tunai. Saldo awal adalah Rp1.000.000. Program menggunakan paket `fmt` untuk menampilkan teks dan membaca input.
+Program ATM berbasis terminal (CLI) dalam Bahasa Go yang menyediakan fitur autentikasi PIN, cek saldo beserta estimasi bunga tahunan, tarik tunai, setor tunai, transfer antar rekening, dan riwayat transaksi. Saldo awal adalah `Rp1.000.000` dengan PIN default `123456`. Program hanya menggunakan paket standar `fmt` untuk menampilkan teks dan membaca input.
 
 ## Pseudocode
 
 ```text
 MULAI
-    saldo <- 1.000.000
-    menu <- ["Cek saldo", "Tarik tunai", "Setor tunai", "Keluar"]
+    saldo <- 1000000
+    jalan <- true
+    riwayat <- []
 
-    ULANGI:
-        Tampilkan setiap item menu beserta nomor urutnya
-        Baca pilihan pengguna
+    JIKA verifikasiPIN() = false:
+        Tampilkan pesan kartu diblokir
+        SELESAI
 
-        JIKA pilihan = 1:
-            Tampilkan saldo dengan pemisah ribuan
-        JIKA pilihan = 2:
-            Baca jumlah penarikan
-            JIKA jumlah <= 0:
-                Tampilkan pesan jumlah tidak valid
-            SELAIN JIKA jumlah > saldo:
-                Tampilkan pesan saldo tidak mencukupi
-            SELAIN ITU:
-                saldo <- saldo - jumlah
-                Tampilkan saldo terbaru
-        JIKA pilihan = 3:
-            Baca jumlah setoran
-            JIKA jumlah <= 0:
-                Tampilkan pesan jumlah tidak valid
-            SELAIN ITU:
-                saldo <- saldo + jumlah
-                Tampilkan saldo terbaru
-        JIKA pilihan = 4:
-            Tampilkan pesan terima kasih
-            SELESAI
-        JIKA pilihan bukan 1, 2, 3, atau 4:
-            Tampilkan pesan pilihan tidak valid
+    SELAMA jalan = true:
+        tampilkanMenu()
+        pilihan <- bacaAngka("Pilih menu (1-6): ")
 
-        JIKA pilihan = 1, 2, atau 3:
-            Tanyakan apakah pengguna ingin mengakses fitur lain
-            ULANGI sampai jawaban adalah y atau n
-            JIKA jawaban = n:
-                Tampilkan pesan terima kasih
-                SELESAI
-    KEMBALI KE ULANGI
+        PILIH pilihan:
+            1: cekSaldo(saldo)
+            2: saldo, riwayat <- tarikTunai(saldo, riwayat)
+            3: saldo, riwayat <- setorTunai(saldo, riwayat)
+            4: saldo, riwayat <- transferDana(saldo, riwayat)
+            5: tampilkanRiwayat(riwayat)
+            6: Tampilkan pesan terima kasih; jalan <- false
+            LAINNYA: Tampilkan pesan pilihan tidak valid
+
+        JIKA pilihan >= 1 DAN pilihan <= 5:
+            jalan <- tanyaTransaksiLagi()
+    SELESAI-SELAMA
 SELESAI
 ```
 
-## Penjelasan fungsi
+## Penjelasan Fungsi
 
-- `main` mengatur saldo awal dan alur utama program: menampilkan menu, membaca pilihan, menjalankan fitur, lalu menanyakan apakah pengguna ingin melanjutkan.
-- `tampilkanMenu` menampilkan pilihan menu dari sebuah slice. Nomor menu dibuat berdasarkan posisi item di dalam slice.
-- `prosesPilihan` memilih tindakan berdasarkan nomor menu. Fungsi ini mengembalikan saldo terbaru dan penanda apakah program perlu dilanjutkan.
-- `cekSaldo` menampilkan saldo saat ini.
-- `tarikTunai` memeriksa jumlah penarikan dan saldo. Saldo hanya berkurang jika jumlahnya lebih dari nol dan tidak melebihi saldo yang tersedia.
-- `setorTunai` memeriksa jumlah setoran. Saldo hanya bertambah jika jumlahnya lebih dari nol.
-- `formatSaldo` mengubah angka menjadi teks dengan tanda titik setiap tiga digit, misalnya `1000000` menjadi `1.000.000`.
-- `tanyaTransaksiLagi` meminta jawaban `y` atau `n`. Jawaban selain itu akan diminta kembali.
+- `main`: Mengatur saldo awal (`int`), status loop (`bool`), slice `riwayat` (`[]string`), memanggil `verifikasiPIN`, serta menjalankan alur utama program.
+- `verifikasiPIN`: Memberikan maksimal 3 kali kesempatan memasukkan PIN (`"123456"`). Mengembalikan `true` jika benar atau `false` jika gagal 3 kali.
+- `tampilkanMenu`: Menampilkan daftar pilihan menu ATM (1 sampai 6) secara langsung.
+- `bacaAngka`: Membaca input bilangan bulat (`int`) dengan validasi agar input non-angka tidak menyebabkan error atau infinite loop.
+- `cekSaldo`: Menampilkan saldo saat ini dengan format pemisah ribuan dan menghitung estimasi bunga tabungan 2.5%/tahun menggunakan tipe data `float64`.
+- `tarikTunai`: Memvalidasi nominal penarikan (`0` untuk batal, menolak nilai negatif dan nominal melebihi saldo), memperbarui saldo, serta mencatat transaksi ke `riwayat`.
+- `setorTunai`: Memvalidasi nominal setoran (`0` untuk batal, menolak nilai negatif), menambah saldo, serta mencatat transaksi ke `riwayat`.
+- `transferDana`: Meminta nomor rekening tujuan (minimal 4 karakter, `0` untuk batal) dan nominal transfer dengan biaya admin `Rp2.500`, memvalidasi kecukupan saldo, memperbarui saldo, serta mencatat transaksi ke `riwayat`.
+- `tampilkanRiwayat`: Menampilkan seluruh catatan transaksi yang tersimpan di slice `riwayat`.
+- `tanyaTransaksiLagi`: Meminta konfirmasi `y` atau `n` untuk melanjutkan atau mengakhiri sesi ATM.
+- `formatSaldo`: Mengubah angka nominal menjadi teks dengan pemisah ribuan titik (misalnya `1000000` menjadi `1.000.000`).
 
-## Menjalankan program
+## Menjalankan Program
 
 ```text
 go run main.go
 ```
 
-Masukkan angka untuk pilihan menu dan jumlah transaksi. Program ini tidak menangani input nonangka.
+PIN default untuk masuk adalah `123456`. Input non-angka pada menu maupun nominal transaksi akan ditolak dan pengguna dapat langsung memasukkan ulang nilai yang sesuai.
