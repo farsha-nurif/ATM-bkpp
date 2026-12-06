@@ -5,32 +5,47 @@ Program ATM berbasis terminal (CLI) dalam Bahasa Go yang menyediakan fitur auten
 ## Pseudocode
 
 ```text
-MULAI
-    saldo <- 1000000
-    jalan <- true
-    riwayat <- []
+Program ATMSederhana
+kamus
+    saldo, pilihan : integer
+    jalan : boolean
+    riwayat : array of string
+algoritma
+    saldo = 1000000
+    jalan = true
+    riwayat = []
 
-    JIKA verifikasiPIN() = false:
-        Tampilkan pesan kartu diblokir
-        SELESAI
+    output("=== Selamat Datang di ATM Sederhana ===")
+    if verifikasiPIN() == false then
+        output("Kartu diblokir karena salah PIN 3 kali. Silakan hubungi bank.")
+    else
+        while jalan == true do
+            tampilkanMenu()
+            pilihan = bacaAngka("Pilih menu (1-6): ")
 
-    SELAMA jalan = true:
-        tampilkanMenu()
-        pilihan <- bacaAngka("Pilih menu (1-6): ")
+            if pilihan == 1 then
+                cekSaldo(saldo)
+            else if pilihan == 2 then
+                saldo, riwayat = tarikTunai(saldo, riwayat)
+            else if pilihan == 3 then
+                saldo, riwayat = setorTunai(saldo, riwayat)
+            else if pilihan == 4 then
+                saldo, riwayat = transferDana(saldo, riwayat)
+            else if pilihan == 5 then
+                tampilkanRiwayat(riwayat)
+            else if pilihan == 6 then
+                output("Terima kasih telah menggunakan ATM.")
+                jalan = false
+            else
+                output("Pilihan tidak valid. Silakan pilih angka 1 sampai 6.")
+            endif
 
-        PILIH pilihan:
-            1: cekSaldo(saldo)
-            2: saldo, riwayat <- tarikTunai(saldo, riwayat)
-            3: saldo, riwayat <- setorTunai(saldo, riwayat)
-            4: saldo, riwayat <- transferDana(saldo, riwayat)
-            5: tampilkanRiwayat(riwayat)
-            6: Tampilkan pesan terima kasih; jalan <- false
-            LAINNYA: Tampilkan pesan pilihan tidak valid
-
-        JIKA pilihan >= 1 DAN pilihan <= 5:
-            jalan <- tanyaTransaksiLagi()
-    SELESAI-SELAMA
-SELESAI
+            if pilihan >= 1 and pilihan <= 5 then
+                jalan = tanyaTransaksiLagi()
+            endif
+        endwhile
+    endif
+endprogram
 ```
 
 ## Penjelasan Fungsi
